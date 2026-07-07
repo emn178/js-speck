@@ -49,27 +49,34 @@ export function assertByteLength(input: { length: number }, length: number, name
 }
 
 export function toUint32LE(bytes: ByteArray): WordArray {
-  var words = new WordArrayClass(bytes.length / 4);
+  return toWordLE(bytes, 4);
+}
+
+export function toWordLE(bytes: ByteArray, wordBytes: number): WordArray {
+  var words = new WordArrayClass(bytes.length / wordBytes);
   for (var i = 0; i < words.length; ++i) {
-    var offset = i * 4;
-    words[i] = (bytes[offset]! |
-    (bytes[offset + 1]! << 8) |
-    (bytes[offset + 2]! << 16) |
-    (bytes[offset + 3]! << 24)
-    ) >>> 0;
+    var offset = i * wordBytes;
+    var value = 0;
+    for (var j = 0; j < wordBytes; ++j) {
+      value += bytes[offset + j]! * Math.pow(2, j * 8);
+    }
+    words[i] = value >>> 0;
   }
   return words;
 }
 
 export function fromUint32LE(words: WordArray): ByteArray {
-  var bytes = new ByteArrayClass(words.length * 4);
+  return fromWordLE(words, 4);
+}
+
+export function fromWordLE(words: WordArray, wordBytes: number): ByteArray {
+  var bytes = new ByteArrayClass(words.length * wordBytes);
   for (var i = 0; i < words.length; ++i) {
-    var offset = i * 4;
+    var offset = i * wordBytes;
     var value = words[i]!;
-    bytes[offset] = value & 0xff;
-    bytes[offset + 1] = (value >>> 8) & 0xff;
-    bytes[offset + 2] = (value >>> 16) & 0xff;
-    bytes[offset + 3] = (value >>> 24) & 0xff;
+    for (var j = 0; j < wordBytes; ++j) {
+      bytes[offset + j] = Math.floor(value / Math.pow(2, j * 8)) & 0xff;
+    }
   }
   return bytes;
 }

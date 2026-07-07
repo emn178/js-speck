@@ -2,12 +2,11 @@
 
 SPECK block cipher implementation for JavaScript and TypeScript.
 
-The first release focuses on Speck64/128:
+The first release focuses on byte-oriented core APIs for:
 
-- 64-bit block size
-- 128-bit key size
-- 27 rounds
-- byte-array encryption and decryption for complete 8-byte blocks
+- Speck32/64: 32-bit block size, 64-bit key size, 22 rounds
+- Speck64/128: 64-bit block size, 128-bit key size, 27 rounds
+- byte-array encryption and decryption for complete blocks
 
 This package works with byte data only. It does not encode or decode UTF-8, hex,
 or Base64 for you. Modes and padding are intentionally not part of the core API.
@@ -21,7 +20,7 @@ npm install js-speck
 ## Usage
 
 ```js
-import { speck64_128 } from 'js-speck';
+import { speck32_64, speck64_128 } from 'js-speck';
 
 const key = new Uint8Array(16);
 const data = new Uint8Array(16);
@@ -30,7 +29,8 @@ const encrypted = speck64_128.encrypt(key, data);
 const decrypted = speck64_128.decrypt(key, encrypted);
 ```
 
-The core API does not pad input. `data.length` must be a multiple of 8 bytes.
+The core API does not pad input. `data.length` must be a multiple of the
+selected variant's block size.
 When typed arrays are unavailable, the core API falls back to plain number
 arrays.
 
@@ -141,13 +141,17 @@ type ByteInput = ArrayBuffer | Uint8Array | readonly number[];
 type ByteArray = Uint8Array | number[];
 type WordArray = Uint32Array | number[];
 
+speck32_64.encrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck32_64.decrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck32_64.expandKey(keyWords: WordArray): WordArray;
+speck32_64.encryptWords(keyWords: WordArray, dataWords: WordArray): WordArray;
+speck32_64.decryptWords(keyWords: WordArray, dataWords: WordArray): WordArray;
+speck32_64.encryptWordsWithRoundKey(roundKeys: WordArray, dataWords: WordArray): WordArray;
+speck32_64.decryptWordsWithRoundKey(roundKeys: WordArray, dataWords: WordArray): WordArray;
+
 speck64_128.encrypt(key: ByteInput, data: ByteInput): ByteArray;
 speck64_128.decrypt(key: ByteInput, data: ByteInput): ByteArray;
-speck64_128.expandKey(keyWords: WordArray): WordArray;
-speck64_128.encryptWords(keyWords: WordArray, dataWords: WordArray): WordArray;
-speck64_128.decryptWords(keyWords: WordArray, dataWords: WordArray): WordArray;
-speck64_128.encryptWordsWithRoundKey(roundKeys: WordArray, dataWords: WordArray): WordArray;
-speck64_128.decryptWordsWithRoundKey(roundKeys: WordArray, dataWords: WordArray): WordArray;
+// Speck64/128 exposes the same word-level helpers as Speck32/64.
 
 registerSpeck(CryptoJS: object): object;
 ```
@@ -155,8 +159,18 @@ registerSpeck(CryptoJS: object): object;
 ## Byte Order
 
 The core byte API accepts and returns bytes. Internally, keys, plaintext blocks,
-and ciphertext blocks are interpreted as little-endian 32-bit words. The
-Speck64/128 reference vector used in the tests is:
+and ciphertext blocks are interpreted as little-endian words. Speck32/64 uses
+16-bit words; Speck64/128 uses 32-bit words.
+
+The Speck32/64 reference vector used in the tests is:
+
+```text
+key        0001080910111819
+plaintext  4c697465
+ciphertext f24268a8
+```
+
+The Speck64/128 reference vector used in the tests is:
 
 ```text
 key        0001020308090a0b1011121318191a1b

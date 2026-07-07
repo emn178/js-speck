@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import vm from 'node:vm';
 
-import { speck64_128 } from '../dist/index.mjs';
+import { speck32_64, speck64_128 } from '../dist/index.mjs';
 import { registerSpeck } from '../dist/crypto-js.mjs';
 
 const require = createRequire(import.meta.url);
@@ -35,6 +35,15 @@ test('encrypts and decrypts the Speck64/128 reference vector', () => {
   assert.equal(bytesToHex(speck64_128.decrypt(key, ciphertext)), bytesToHex(plaintext));
 });
 
+test('encrypts and decrypts the Speck32/64 reference vector', () => {
+  const key = hexToBytes('0001080910111819');
+  const plaintext = hexToBytes('4c697465');
+  const ciphertext = hexToBytes('f24268a8');
+
+  assert.equal(bytesToHex(speck32_64.encrypt(key, plaintext)), bytesToHex(ciphertext));
+  assert.equal(bytesToHex(speck32_64.decrypt(key, ciphertext)), bytesToHex(plaintext));
+});
+
 test('accepts array, ArrayBuffer, and typed-array inputs', () => {
   const key = Array.from(hexToBytes('0001020308090a0b1011121318191a1b'));
   const plaintext = hexToBytes('2d4375747465723b');
@@ -51,6 +60,13 @@ test('encrypts and decrypts multiple blocks without padding', () => {
 
   assert.equal(bytesToHex(ciphertext), '8b024e4548a56f8c8b024e4548a56f8c');
   assert.equal(bytesToHex(speck64_128.decrypt(key, ciphertext)), bytesToHex(plaintext));
+
+  const key32 = hexToBytes('0001080910111819');
+  const plaintext32 = hexToBytes('4c6974654c697465');
+  const ciphertext32 = speck32_64.encrypt(key32, plaintext32);
+
+  assert.equal(bytesToHex(ciphertext32), 'f24268a8f24268a8');
+  assert.equal(bytesToHex(speck32_64.decrypt(key32, ciphertext32)), bytesToHex(plaintext32));
 });
 
 test('exposes word-level primitive for adapters', () => {
@@ -67,11 +83,14 @@ test('exposes word-level primitive for adapters', () => {
 test('validates key and data lengths', () => {
   assert.throws(() => speck64_128.encrypt([], new Uint8Array(8)), /Key must be 16 bytes/);
   assert.throws(() => speck64_128.encrypt(new Uint8Array(16), new Uint8Array(7)), /Data length must be a multiple of 8 bytes/);
+  assert.throws(() => speck32_64.encrypt([], new Uint8Array(4)), /Key must be 8 bytes/);
+  assert.throws(() => speck32_64.encrypt(new Uint8Array(8), new Uint8Array(3)), /Data length must be a multiple of 4 bytes/);
   assert.throws(() => speck64_128.encrypt(null, new Uint8Array(8)), /input is invalid type/);
   assert.throws(() => speck64_128.encrypt(new Uint8Array(16), new DataView(new ArrayBuffer(8))), /input is invalid type/);
   assert.throws(() => speck64_128.encryptWords(new Uint32Array(1), new Uint32Array(2)), /Key must contain 4 words/);
   assert.throws(() => speck64_128.encryptWords(new Uint32Array(4), new Uint32Array(1)), /Data length must be a multiple of 2 words/);
   assert.throws(() => speck64_128.encryptWordsWithRoundKey(new Uint32Array(26), new Uint32Array(2)), /Round keys must contain 27 words/);
+  assert.throws(() => speck32_64.encryptWordsWithRoundKey(new Uint32Array(21), new Uint32Array(2)), /Round keys must contain 22 words/);
 });
 
 test('CommonJS build can be required', () => {
