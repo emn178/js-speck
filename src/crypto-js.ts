@@ -31,7 +31,7 @@ function swapEndian(words: number[] | Uint32Array): Uint32Array {
 }
 
 export function registerSpeck(CryptoJS: CryptoJSLike): CryptoJSLike {
-  var Speck64_128 = CryptoJS.lib.BlockCipher.extend({
+  const Speck64_128 = CryptoJS.lib.BlockCipher.extend({
     _doReset: function (this: { _key: WordArray; _roundKeys?: Uint32Array }) {
       if (this._key.sigBytes !== 16) {
         throw new RangeError('Key must be 16 bytes.');

@@ -43,18 +43,33 @@ function assertWordBlockMultiple(words: Uint32Array, name: string): void {
   }
 }
 
+function assertRoundKeysAndDataWords(roundKeys: Uint32Array, dataWords: Uint32Array) {
+  if (roundKeys.length !== ROUNDS) {
+    throw new RangeError(`Round keys must contain ${ROUNDS} words.`);
+  }
+  assertWordBlockMultiple(dataWords, 'Data');
+}
+
+function toWords(key: ByteInput, data: ByteInput) {
+  const keyBytes = toUint8Array(key);
+  assertByteLength(keyBytes, KEY_BYTES, 'Key');
+  const dataBytes = toUint8Array(data);
+  assertBlockMultiple(dataBytes, 'Data');
+  return [toUint32LE(keyBytes), toUint32LE(dataBytes)];
+}
+
 export function expandKey(keyWords: Uint32Array): Uint32Array {
   assertWordLength(keyWords, KEY_BYTES / 4, 'Key');
 
-  var l = new Uint32Array(ROUNDS + 2);
-  var roundKeys = new Uint32Array(ROUNDS);
+  const l = new Uint32Array(ROUNDS + 2);
+  const roundKeys = new Uint32Array(ROUNDS);
   roundKeys[0] = keyWords[0]!;
   l[0] = keyWords[1]!;
   l[1] = keyWords[2]!;
   l[2] = keyWords[3]!;
 
-  for (var i = 0; i < ROUNDS - 1; ++i) {
-    var result = round(l[i]!, roundKeys[i]!, i);
+  for (let i = 0; i < ROUNDS - 1; ++i) {
+    const result = round(l[i]!, roundKeys[i]!, i);
     l[i + 3] = result[0];
     roundKeys[i + 1] = result[1];
   }
@@ -63,11 +78,8 @@ export function expandKey(keyWords: Uint32Array): Uint32Array {
 }
 
 export function encrypt(key: ByteInput, data: ByteInput): Uint8Array {
-  var dataBytes = toUint8Array(data);
-  assertBlockMultiple(dataBytes, 'Data');
-  var keyBytes = toUint8Array(key);
-  assertByteLength(keyBytes, KEY_BYTES, 'Key');
-  return fromUint32LE(encryptWords(toUint32LE(keyBytes), toUint32LE(dataBytes)));
+  const [keyWords, dataWords] = toWords(key, data);
+  return fromUint32LE(encryptWords(keyWords!, dataWords!));
 }
 
 export function encryptWords(keyWords: Uint32Array, dataWords: Uint32Array): Uint32Array {
@@ -75,11 +87,7 @@ export function encryptWords(keyWords: Uint32Array, dataWords: Uint32Array): Uin
 }
 
 export function encryptWordsWithRoundKey(roundKeys: Uint32Array, dataWords: Uint32Array): Uint32Array {
-  if (roundKeys.length !== ROUNDS) {
-    throw new RangeError(`Round keys must contain ${ROUNDS} words.`);
-  }
-  assertWordBlockMultiple(dataWords, 'Data');
-
+  assertRoundKeysAndDataWords(roundKeys, dataWords);
   const result = new Uint32Array(dataWords.length);
   for (let i = 0; i < dataWords.length; i += 2) {
     let y = dataWords[i]!;
@@ -96,11 +104,8 @@ export function encryptWordsWithRoundKey(roundKeys: Uint32Array, dataWords: Uint
 }
 
 export function decrypt(key: ByteInput, data: ByteInput): Uint8Array {
-  var dataBytes = toUint8Array(data);
-  assertBlockMultiple(dataBytes, 'Data');
-  var keyBytes = toUint8Array(key);
-  assertByteLength(keyBytes, KEY_BYTES, 'Key');
-  return fromUint32LE(decryptWords(toUint32LE(keyBytes), toUint32LE(dataBytes)));
+  const [keyWords, dataWords] = toWords(key, data);
+  return fromUint32LE(decryptWords(keyWords!, dataWords!));
 }
 
 export function decryptWords(keyWords: Uint32Array, dataWords: Uint32Array): Uint32Array {
@@ -108,11 +113,7 @@ export function decryptWords(keyWords: Uint32Array, dataWords: Uint32Array): Uin
 }
 
 export function decryptWordsWithRoundKey(roundKeys: Uint32Array, dataWords: Uint32Array): Uint32Array {
-  if (roundKeys.length !== ROUNDS) {
-    throw new RangeError(`Round keys must contain ${ROUNDS} words.`);
-  }
-  assertWordBlockMultiple(dataWords, 'Data');
-
+  assertRoundKeysAndDataWords(roundKeys, dataWords);
   const result = new Uint32Array(dataWords.length);
   for (let i = 0; i < dataWords.length; i += 2) {
     let y = dataWords[i]!;
