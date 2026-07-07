@@ -122,8 +122,21 @@ import { speck64_128 } from 'js-speck';
 
 ## CryptoJS Adapter
 
-The optional CryptoJS adapter registers Speck64/128 as a CryptoJS block cipher.
-CryptoJS is then responsible for modes, padding, and formatters.
+The optional CryptoJS adapter registers the SPECK variants whose block size can
+be represented as whole CryptoJS 32-bit words:
+
+- `CryptoJS.Speck32_64`
+- `CryptoJS.Speck64_96`
+- `CryptoJS.Speck64_128`
+- `CryptoJS.Speck96_96`
+- `CryptoJS.Speck96_144`
+- `CryptoJS.Speck128_128`
+- `CryptoJS.Speck128_192`
+- `CryptoJS.Speck128_256`
+
+Speck48/72 and Speck48/96 are not registered because CryptoJS block ciphers use
+a 32-bit-word `blockSize`, and a 48-bit block is 1.5 CryptoJS words. CryptoJS is
+responsible for modes, padding, and formatters for the registered variants.
 
 ES modules:
 
