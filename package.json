@@ -27,8 +27,8 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node --test test/speck64-128.test.mjs",
-    "coverage": "npm run build && c8 --reporter=text --reporter=html --include=dist/index.mjs --include=dist/crypto-js.mjs node --test test/speck64-128.test.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "coverage": "npm run build && c8 --reporter=text --reporter=html --include=dist/index.mjs --include=dist/crypto-js.mjs node --test test/*.test.mjs",
     "prepack": "npm run build"
   },
   "keywords": [
