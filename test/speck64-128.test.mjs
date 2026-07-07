@@ -1,0 +1,126 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { createRequire } from 'node:module';
+import { readFile } from 'node:fs/promises';
+import vm from 'node:vm';
+
+import { speck64_128 } from '../dist/index.mjs';
+import { registerSpeck } from '../dist/crypto-js.mjs';
+
+const require = createRequire(import.meta.url);
+const CryptoJS = require('crypto-js');
+
+function hexToBytes(hex) {
+  if (hex.length % 2 !== 0) {
+    throw new Error('Invalid hex length.');
+  }
+  const output = new Uint8Array(hex.length / 2);
+  for (let i = 0; i < output.length; ++i) {
+    output[i] = Number.parseInt(hex.slice(i * 2, i * 2 + 2), 16);
+  }
+  return output;
+}
+
+function bytesToHex(bytes) {
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
+}
+
+test('encrypts and decrypts the Speck64/128 reference vector', () => {
+  const key = hexToBytes('0001020308090a0b1011121318191a1b');
+  const plaintext = hexToBytes('2d4375747465723b');
+  const ciphertext = hexToBytes('8b024e4548a56f8c');
+
+  assert.equal(bytesToHex(speck64_128.encrypt(key, plaintext)), bytesToHex(ciphertext));
+  assert.equal(bytesToHex(speck64_128.decrypt(key, ciphertext)), bytesToHex(plaintext));
+});
+
+test('accepts array, ArrayBuffer, and typed-array inputs', () => {
+  const key = Array.from(hexToBytes('0001020308090a0b1011121318191a1b'));
+  const plaintext = hexToBytes('2d4375747465723b');
+  const ciphertext = speck64_128.encrypt(key, plaintext.buffer);
+
+  assert.equal(bytesToHex(ciphertext), '8b024e4548a56f8c');
+  assert.equal(bytesToHex(speck64_128.decrypt(new Uint8Array(key), ciphertext)), '2d4375747465723b');
+});
+
+test('encrypts and decrypts multiple blocks without padding', () => {
+  const key = hexToBytes('0001020308090a0b1011121318191a1b');
+  const plaintext = hexToBytes('2d4375747465723b2d4375747465723b');
+  const ciphertext = speck64_128.encrypt(key, plaintext);
+
+  assert.equal(bytesToHex(ciphertext), '8b024e4548a56f8c8b024e4548a56f8c');
+  assert.equal(bytesToHex(speck64_128.decrypt(key, ciphertext)), bytesToHex(plaintext));
+});
+
+test('keeps block helpers for one-block operations', () => {
+  const key = hexToBytes('0001020308090a0b1011121318191a1b');
+  const plaintext = hexToBytes('2d4375747465723b');
+
+  assert.equal(bytesToHex(speck64_128.encryptBlock(key, plaintext)), '8b024e4548a56f8c');
+});
+
+test('validates key, data, and block lengths', () => {
+  assert.throws(() => speck64_128.encrypt([], new Uint8Array(8)), /Key must be 16 bytes/);
+  assert.throws(() => speck64_128.encrypt(new Uint8Array(16), new Uint8Array(7)), /Data length must be a multiple of 8 bytes/);
+  assert.throws(() => speck64_128.encryptBlock(new Uint8Array(16), []), /Block must be 8 bytes/);
+});
+
+test('CommonJS build can be required', () => {
+  const cjs = require('../dist/index.cjs');
+  assert.equal(typeof cjs.speck64_128.encrypt, 'function');
+
+  const adapter = require('../dist/crypto-js.cjs');
+  assert.equal(typeof adapter.registerSpeck, 'function');
+});
+
+test('browser IIFE exposes jsSpeck global', async () => {
+  const code = await readFile(new URL('../dist/speck.iife.js', import.meta.url), 'utf8');
+  const context = {};
+  vm.createContext(context);
+  vm.runInContext(code, context);
+
+  assert.equal(typeof context.jsSpeck.speck64_128.encrypt, 'function');
+});
+
+test('CryptoJS adapter registers Speck64/128 block cipher', () => {
+  registerSpeck(CryptoJS);
+
+  assert.equal(typeof CryptoJS.Speck64_128.encrypt, 'function');
+
+  const key = CryptoJS.enc.Hex.parse('0001020308090a0b1011121318191a1b');
+  const plaintext = CryptoJS.enc.Hex.parse('2d4375747465723b');
+  const encrypted = CryptoJS.Speck64_128.encrypt(plaintext, key, {
+    mode: CryptoJS.mode.ECB,
+    padding: CryptoJS.pad.NoPadding
+  });
+
+  assert.equal(encrypted.ciphertext.toString(CryptoJS.enc.Hex), '8b024e4548a56f8c');
+
+  const decrypted = CryptoJS.Speck64_128.decrypt({ ciphertext: encrypted.ciphertext }, key, {
+    mode: CryptoJS.mode.ECB,
+    padding: CryptoJS.pad.NoPadding
+  });
+
+  assert.equal(decrypted.toString(CryptoJS.enc.Hex), '2d4375747465723b');
+});
+
+test('CryptoJS CTR mode handles arbitrary length data for Speck64/128', () => {
+  registerSpeck(CryptoJS);
+
+  const key = CryptoJS.enc.Hex.parse('0001020308090a0b1011121318191a1b');
+  const iv = CryptoJS.enc.Hex.parse('0000000000000000');
+  const message = CryptoJS.enc.Utf8.parse('CTR belongs to CryptoJS in this adapter.');
+  const encrypted = CryptoJS.Speck64_128.encrypt(message, key, {
+    iv,
+    mode: CryptoJS.mode.CTR,
+    padding: CryptoJS.pad.NoPadding
+  });
+  const decrypted = CryptoJS.Speck64_128.decrypt({ ciphertext: encrypted.ciphertext }, key, {
+    iv,
+    mode: CryptoJS.mode.CTR,
+    padding: CryptoJS.pad.NoPadding
+  });
+
+  assert.notEqual(encrypted.ciphertext.toString(CryptoJS.enc.Hex), message.toString(CryptoJS.enc.Hex));
+  assert.equal(decrypted.toString(CryptoJS.enc.Utf8), 'CTR belongs to CryptoJS in this adapter.');
+});

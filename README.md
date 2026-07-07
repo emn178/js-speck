@@ -1,0 +1,106 @@
+# js-speck
+
+SPECK block cipher implementation for JavaScript and TypeScript.
+
+The first release focuses on Speck64/128:
+
+- 64-bit block size
+- 128-bit key size
+- 27 rounds
+- byte-array encryption and decryption for complete 8-byte blocks
+
+This package works with byte data only. It does not encode or decode UTF-8, hex,
+or Base64 for you. Modes and padding are intentionally not part of the core API.
+
+## Install
+
+```sh
+npm install js-speck
+```
+
+## Usage
+
+```js
+import { speck64_128 } from 'js-speck';
+
+const key = new Uint8Array(16);
+const data = new Uint8Array(16);
+
+const encrypted = speck64_128.encrypt(key, data);
+const decrypted = speck64_128.decrypt(key, encrypted);
+```
+
+The core API does not pad input. `data.length` must be a multiple of 8 bytes.
+
+## CryptoJS Adapter
+
+The optional CryptoJS adapter registers Speck64/128 as a CryptoJS block cipher.
+CryptoJS is then responsible for modes, padding, and formatters.
+
+```js
+import CryptoJS from 'crypto-js';
+import { registerSpeck } from 'js-speck/crypto-js';
+
+registerSpeck(CryptoJS);
+
+const key = CryptoJS.enc.Hex.parse('0001020308090a0b1011121318191a1b');
+const iv = CryptoJS.enc.Hex.parse('0000000000000000');
+const message = CryptoJS.enc.Utf8.parse('message');
+
+const encrypted = CryptoJS.Speck64_128.encrypt(message, key, {
+  iv,
+  mode: CryptoJS.mode.CTR,
+  padding: CryptoJS.pad.NoPadding
+});
+```
+
+## API
+
+```ts
+type ByteInput = ArrayBuffer | ArrayBufferView | readonly number[];
+
+speck64_128.encrypt(key: ByteInput, data: ByteInput): Uint8Array;
+speck64_128.decrypt(key: ByteInput, data: ByteInput): Uint8Array;
+speck64_128.expandKey(key: ByteInput): Uint32Array;
+speck64_128.encryptWithRoundKeys(roundKeys: Uint32Array, data: ByteInput): Uint8Array;
+speck64_128.decryptWithRoundKeys(roundKeys: Uint32Array, data: ByteInput): Uint8Array;
+
+speck64_128.encryptBlock(key: ByteInput, block: ByteInput): Uint8Array;
+speck64_128.decryptBlock(key: ByteInput, block: ByteInput): Uint8Array;
+speck64_128.encryptBlockWithRoundKeys(roundKeys: Uint32Array, block: ByteInput): Uint8Array;
+speck64_128.decryptBlockWithRoundKeys(roundKeys: Uint32Array, block: ByteInput): Uint8Array;
+
+registerSpeck(CryptoJS: object): object;
+```
+
+## Byte Order
+
+The core byte API accepts and returns bytes. Internally, keys, plaintext blocks,
+and ciphertext blocks are interpreted as little-endian 32-bit words. The
+Speck64/128 reference vector used in the tests is:
+
+```text
+key        0001020308090a0b1011121318191a1b
+plaintext  2d4375747465723b
+ciphertext 8b024e4548a56f8c
+```
+
+In word notation, this corresponds to the commonly published vector:
+
+```text
+key        1b1a1918 13121110 0b0a0908 03020100
+plaintext  3b726574 7475432d
+ciphertext 8c6fa548 454e028b
+```
+
+## Security Notes
+
+SPECK is a lightweight block cipher family. Use a well-reviewed authenticated
+encryption scheme for new general-purpose applications whenever possible.
+
+Modes such as CTR do not authenticate ciphertext. Never reuse the same key and
+counter stream for different messages.
+
+## License
+
+MIT

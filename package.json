@@ -1,0 +1,54 @@
+{
+  "name": "js-speck",
+  "version": "0.1.0",
+  "description": "SPECK block cipher implementation for JavaScript and TypeScript.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./crypto-js": {
+      "types": "./dist/crypto-js.d.ts",
+      "import": "./dist/crypto-js.mjs",
+      "require": "./dist/crypto-js.cjs"
+    },
+    "./browser": "./dist/speck.iife.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "npm run build && node --test test/*.test.mjs",
+    "prepack": "npm run build"
+  },
+  "keywords": [
+    "speck",
+    "cipher",
+    "cryptography",
+    "block-cipher"
+  ],
+  "author": "Chen, Yi-Cyuan <emn178@gmail.com>",
+  "license": "MIT",
+  "peerDependencies": {
+    "crypto-js": "^4.2.0"
+  },
+  "peerDependenciesMeta": {
+    "crypto-js": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "crypto-js": "^4.2.0",
+    "esbuild": "^0.25.6",
+    "tslib": "^2.8.1",
+    "typescript": "^5.8.3"
+  }
+}
