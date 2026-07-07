@@ -61,14 +61,11 @@ type ByteInput = ArrayBuffer | ArrayBufferView | readonly number[];
 
 speck64_128.encrypt(key: ByteInput, data: ByteInput): Uint8Array;
 speck64_128.decrypt(key: ByteInput, data: ByteInput): Uint8Array;
-speck64_128.expandKey(key: ByteInput): Uint32Array;
-speck64_128.encryptWithRoundKeys(roundKeys: Uint32Array, data: ByteInput): Uint8Array;
-speck64_128.decryptWithRoundKeys(roundKeys: Uint32Array, data: ByteInput): Uint8Array;
-
-speck64_128.encryptBlock(key: ByteInput, block: ByteInput): Uint8Array;
-speck64_128.decryptBlock(key: ByteInput, block: ByteInput): Uint8Array;
-speck64_128.encryptBlockWithRoundKeys(roundKeys: Uint32Array, block: ByteInput): Uint8Array;
-speck64_128.decryptBlockWithRoundKeys(roundKeys: Uint32Array, block: ByteInput): Uint8Array;
+speck64_128.expandKey(keyWords: Uint32Array): Uint32Array;
+speck64_128.encryptWords(keyWords: Uint32Array, dataWords: Uint32Array): Uint32Array;
+speck64_128.decryptWords(keyWords: Uint32Array, dataWords: Uint32Array): Uint32Array;
+speck64_128.encryptWordsWithRoundKey(roundKeys: Uint32Array, dataWords: Uint32Array): Uint32Array;
+speck64_128.decryptWordsWithRoundKey(roundKeys: Uint32Array, dataWords: Uint32Array): Uint32Array;
 
 registerSpeck(CryptoJS: object): object;
 ```

@@ -1,13 +1,11 @@
 import {
   decrypt,
-  decryptBlock,
-  decryptBlockWithRoundKeys,
-  decryptWithRoundKeys,
+  decryptWords,
   encrypt,
-  encryptBlock,
-  encryptBlockWithRoundKeys,
-  encryptWithRoundKeys,
+  encryptWords,
   expandKey,
+  encryptWordsWithRoundKey,
+  decryptWordsWithRoundKey,
   speck64_128Block
 } from './speck64-128';
 
@@ -17,12 +15,10 @@ export {
   expandKey as expandSpeck64_128Key,
   encrypt as encryptSpeck64_128,
   decrypt as decryptSpeck64_128,
-  encryptBlock as encryptSpeck64_128Block,
-  decryptBlock as decryptSpeck64_128Block,
-  encryptWithRoundKeys as encryptSpeck64_128WithRoundKeys,
-  decryptWithRoundKeys as decryptSpeck64_128WithRoundKeys,
-  encryptBlockWithRoundKeys as encryptSpeck64_128BlockWithRoundKeys,
-  decryptBlockWithRoundKeys as decryptSpeck64_128BlockWithRoundKeys
+  encryptWords as encryptSpeck64_128Words,
+  decryptWords as decryptSpeck64_128Words,
+  encryptWordsWithRoundKey as encryptSpeck64_128WordsWithRoundKey,
+  decryptWordsWithRoundKey as decryptSpeck64_128WordsWithRoundKey,
 };
 
 export const speck64_128 = speck64_128Block;

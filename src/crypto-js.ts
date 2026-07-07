@@ -1,4 +1,4 @@
-import { expandKey } from './speck64-128';
+import { expandKey, encryptWordsWithRoundKey, decryptWordsWithRoundKey } from './speck64-128';
 
 type CryptoJSLike = {
   lib: {
@@ -16,29 +16,18 @@ type WordArray = {
   sigBytes: number;
 };
 
-function rotl32(value: number, shift: number): number {
-  return ((value << shift) | (value >>> (32 - shift))) >>> 0;
-}
-
-function rotr32(value: number, shift: number): number {
-  return ((value >>> shift) | (value << (32 - shift))) >>> 0;
-}
-
-function swapEndian(word: number): number {
-  return (
-    ((word << 24) & 0xff000000) |
-    ((word << 8) & 0x00ff0000) |
-    ((word >>> 8) & 0x0000ff00) |
-    ((word >>> 24) & 0x000000ff)
-  ) >>> 0;
-}
-
-function wordArrayToBytes(wordArray: WordArray, byteLength: number): Uint8Array {
-  var output = new Uint8Array(byteLength);
-  for (var i = 0; i < byteLength; ++i) {
-    output[i] = (wordArray.words[i >>> 2]! >>> (24 - (i % 4) * 8)) & 0xff;
+function swapEndian(words: number[] | Uint32Array): Uint32Array {
+  const result = new Uint32Array(words.length);
+  for (let i = 0; i < words.length; ++i) {
+    const word = words[i]!;
+    result[i] = (
+      ((word << 24) & 0xff000000) |
+      ((word << 8) & 0x00ff0000) |
+      ((word >>> 8) & 0x0000ff00) |
+      ((word >>> 24) & 0x000000ff)
+    ) >>> 0;
   }
-  return output;
+  return result;
 }
 
 export function registerSpeck(CryptoJS: CryptoJSLike): CryptoJSLike {
@@ -47,34 +36,22 @@ export function registerSpeck(CryptoJS: CryptoJSLike): CryptoJSLike {
       if (this._key.sigBytes !== 16) {
         throw new RangeError('Key must be 16 bytes.');
       }
-      this._roundKeys = expandKey(wordArrayToBytes(this._key, 16));
+      
+      this._roundKeys = expandKey(swapEndian(this._key.words));
     },
 
     encryptBlock: function (this: { _roundKeys: Uint32Array }, words: number[], offset: number) {
-      var y = swapEndian(words[offset]!);
-      var x = swapEndian(words[offset + 1]!);
-
-      for (var i = 0; i < this._roundKeys.length; ++i) {
-        x = (rotr32(x, 8) + y) >>> 0;
-        x = (x ^ this._roundKeys[i]!) >>> 0;
-        y = (rotl32(y, 3) ^ x) >>> 0;
-      }
-
-      words[offset] = swapEndian(y);
-      words[offset + 1] = swapEndian(x);
+      const block: number[] = [words[offset]!, words[offset + 1]!];
+      const result = swapEndian(encryptWordsWithRoundKey(this._roundKeys, swapEndian(block)));
+      words[offset] = result[0]!;
+      words[offset + 1] = result[1]!;
     },
 
     decryptBlock: function (this: { _roundKeys: Uint32Array }, words: number[], offset: number) {
-      var y = swapEndian(words[offset]!);
-      var x = swapEndian(words[offset + 1]!);
-
-      for (var i = this._roundKeys.length - 1; i >= 0; --i) {
-        y = rotr32((y ^ x) >>> 0, 3);
-        x = rotl32(((x ^ this._roundKeys[i]!) - y) >>> 0, 8);
-      }
-
-      words[offset] = swapEndian(y);
-      words[offset + 1] = swapEndian(x);
+      const block: number[] = [words[offset]!, words[offset + 1]!];
+      const result = swapEndian(decryptWordsWithRoundKey(this._roundKeys, swapEndian(block)));
+      words[offset] = result[0]!;
+      words[offset + 1] = result[1]!;
     },
 
     keySize: 128 / 32,

@@ -52,17 +52,22 @@ test('encrypts and decrypts multiple blocks without padding', () => {
   assert.equal(bytesToHex(speck64_128.decrypt(key, ciphertext)), bytesToHex(plaintext));
 });
 
-test('keeps block helpers for one-block operations', () => {
+test('exposes word-level primitive for adapters', () => {
   const key = hexToBytes('0001020308090a0b1011121318191a1b');
-  const plaintext = hexToBytes('2d4375747465723b');
+  const keyWords = new Uint32Array([0x03020100, 0x0b0a0908, 0x13121110, 0x1b1a1918]);
+  const plaintextWords = new Uint32Array([0x7475432d, 0x3b726574]);
 
-  assert.equal(bytesToHex(speck64_128.encryptBlock(key, plaintext)), '8b024e4548a56f8c');
+  assert.deepEqual(speck64_128.expandKey(keyWords), speck64_128.expandKey(new Uint32Array([0x03020100, 0x0b0a0908, 0x13121110, 0x1b1a1918])));
+  assert.deepEqual(speck64_128.encryptWords(keyWords, plaintextWords), new Uint32Array([0x454e028b, 0x8c6fa548]));
+  assert.deepEqual(speck64_128.decryptWords(keyWords, new Uint32Array([0x454e028b, 0x8c6fa548])), plaintextWords);
+  assert.equal(bytesToHex(speck64_128.encrypt(key, hexToBytes('2d4375747465723b'))), '8b024e4548a56f8c');
 });
 
-test('validates key, data, and block lengths', () => {
+test('validates key and data lengths', () => {
   assert.throws(() => speck64_128.encrypt([], new Uint8Array(8)), /Key must be 16 bytes/);
   assert.throws(() => speck64_128.encrypt(new Uint8Array(16), new Uint8Array(7)), /Data length must be a multiple of 8 bytes/);
-  assert.throws(() => speck64_128.encryptBlock(new Uint8Array(16), []), /Block must be 8 bytes/);
+  assert.throws(() => speck64_128.encryptWords(new Uint32Array(1), new Uint32Array(2)), /Key must contain 4 words/);
+  assert.throws(() => speck64_128.encryptWords(new Uint32Array(4), new Uint32Array(1)), /Data length must be a multiple of 2 words/);
 });
 
 test('CommonJS build can be required', () => {
