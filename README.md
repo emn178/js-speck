@@ -5,6 +5,9 @@ SPECK block cipher implementation for JavaScript and TypeScript.
 The first release focuses on byte-oriented core APIs for:
 
 - Speck32/64: 32-bit block size, 64-bit key size, 22 rounds
+- Speck48/72: 48-bit block size, 72-bit key size, 22 rounds
+- Speck48/96: 48-bit block size, 96-bit key size, 23 rounds
+- Speck64/96: 64-bit block size, 96-bit key size, 26 rounds
 - Speck64/128: 64-bit block size, 128-bit key size, 27 rounds
 - byte-array encryption and decryption for complete blocks
 
@@ -20,7 +23,7 @@ npm install js-speck
 ## Usage
 
 ```js
-import { speck32_64, speck64_128 } from 'js-speck';
+import { speck32_64, speck48_72, speck48_96, speck64_96, speck64_128 } from 'js-speck';
 
 const key = new Uint8Array(16);
 const data = new Uint8Array(16);
@@ -149,9 +152,15 @@ speck32_64.decryptWords(keyWords: WordArray, dataWords: WordArray): WordArray;
 speck32_64.encryptWordsWithRoundKey(roundKeys: WordArray, dataWords: WordArray): WordArray;
 speck32_64.decryptWordsWithRoundKey(roundKeys: WordArray, dataWords: WordArray): WordArray;
 
+speck48_72.encrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck48_72.decrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck48_96.encrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck48_96.decrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck64_96.encrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck64_96.decrypt(key: ByteInput, data: ByteInput): ByteArray;
 speck64_128.encrypt(key: ByteInput, data: ByteInput): ByteArray;
 speck64_128.decrypt(key: ByteInput, data: ByteInput): ByteArray;
-// Speck64/128 exposes the same word-level helpers as Speck32/64.
+// Each variant exposes the same word-level helpers as Speck32/64.
 
 registerSpeck(CryptoJS: object): object;
 ```
@@ -160,7 +169,8 @@ registerSpeck(CryptoJS: object): object;
 
 The core byte API accepts and returns bytes. Internally, keys, plaintext blocks,
 and ciphertext blocks are interpreted as little-endian words. Speck32/64 uses
-16-bit words; Speck64/128 uses 32-bit words.
+16-bit words, Speck48 variants use 24-bit words, and Speck64 variants use
+32-bit words.
 
 The Speck32/64 reference vector used in the tests is:
 
@@ -168,6 +178,30 @@ The Speck32/64 reference vector used in the tests is:
 key        0001080910111819
 plaintext  4c697465
 ciphertext f24268a8
+```
+
+The Speck48/72 reference vector used in the tests is:
+
+```text
+key        00010208090a101112
+plaintext  72616c6c7920
+ciphertext dc5a38a549c0
+```
+
+The Speck48/96 reference vector used in the tests is:
+
+```text
+key        00010208090a10111218191a
+plaintext  74686973206d
+ciphertext 5d44b6105e73
+```
+
+The Speck64/96 reference vector used in the tests is:
+
+```text
+key        0001020308090a0b10111213
+plaintext  65616e7320466174
+ciphertext 6c947541ec52799f
 ```
 
 The Speck64/128 reference vector used in the tests is:
