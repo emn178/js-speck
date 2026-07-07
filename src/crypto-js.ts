@@ -1,3 +1,4 @@
+import { WordArrayClass, WordArray as SpeckWordArray } from './bytes';
 import { expandKey, encryptWordsWithRoundKey, decryptWordsWithRoundKey } from './speck64-128';
 
 type CryptoJSLike = {
@@ -11,13 +12,13 @@ type CryptoJSLike = {
   Speck64_128?: unknown;
 };
 
-type WordArray = {
+type CryptoJSWordArray = {
   words: number[];
   sigBytes: number;
 };
 
-function swapEndian(words: number[] | Uint32Array): Uint32Array {
-  const result = new Uint32Array(words.length);
+function swapEndian(words: ArrayLike<number>): SpeckWordArray {
+  const result = new WordArrayClass(words.length);
   for (let i = 0; i < words.length; ++i) {
     const word = words[i]!;
     result[i] = (
@@ -32,7 +33,7 @@ function swapEndian(words: number[] | Uint32Array): Uint32Array {
 
 export function registerSpeck(CryptoJS: CryptoJSLike): CryptoJSLike {
   const Speck64_128 = CryptoJS.lib.BlockCipher.extend({
-    _doReset: function (this: { _key: WordArray; _roundKeys?: Uint32Array }) {
+    _doReset: function (this: { _key: CryptoJSWordArray; _roundKeys?: SpeckWordArray }) {
       if (this._key.sigBytes !== 16) {
         throw new RangeError('Key must be 16 bytes.');
       }
@@ -40,14 +41,14 @@ export function registerSpeck(CryptoJS: CryptoJSLike): CryptoJSLike {
       this._roundKeys = expandKey(swapEndian(this._key.words));
     },
 
-    encryptBlock: function (this: { _roundKeys: Uint32Array }, words: number[], offset: number) {
+    encryptBlock: function (this: { _roundKeys: SpeckWordArray }, words: number[], offset: number) {
       const block: number[] = [words[offset]!, words[offset + 1]!];
       const result = swapEndian(encryptWordsWithRoundKey(this._roundKeys, swapEndian(block)));
       words[offset] = result[0]!;
       words[offset + 1] = result[1]!;
     },
 
-    decryptBlock: function (this: { _roundKeys: Uint32Array }, words: number[], offset: number) {
+    decryptBlock: function (this: { _roundKeys: SpeckWordArray }, words: number[], offset: number) {
       const block: number[] = [words[offset]!, words[offset + 1]!];
       const result = swapEndian(decryptWordsWithRoundKey(this._roundKeys, swapEndian(block)));
       words[offset] = result[0]!;

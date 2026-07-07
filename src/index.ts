@@ -9,7 +9,7 @@ import {
   speck64_128Block
 } from './speck64-128';
 
-export type { ByteInput } from './bytes';
+export type { ByteArray, ByteInput, WordArray } from './bytes';
 
 export {
   expandKey as expandSpeck64_128Key,

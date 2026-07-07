@@ -1,4 +1,13 @@
-import { assertByteLength, ByteInput, toUint8Array, toUint32LE, fromUint32LE } from './bytes';
+import {
+  assertByteLength,
+  ByteArray,
+  ByteInput,
+  WordArrayClass,
+  fromUint32LE,
+  toByteArray,
+  toUint32LE,
+  WordArray
+} from './bytes';
 
 const ROUNDS = 27;
 const BLOCK_BYTES = 8;
@@ -25,25 +34,25 @@ function inverseRound(x: number, y: number, key: number): [number, number] {
   return [x, y];
 }
 
-function assertBlockMultiple(bytes: Uint8Array, name: string): void {
+function assertBlockMultiple(bytes: ByteArray, name: string): void {
   if (bytes.length % BLOCK_BYTES !== 0) {
     throw new RangeError(`${name} length must be a multiple of ${BLOCK_BYTES} bytes.`);
   }
 }
 
-function assertWordLength(words: Uint32Array, length: number, name: string): void {
+function assertWordLength(words: WordArray, length: number, name: string): void {
   if (words.length !== length) {
     throw new RangeError(`${name} must contain ${length} words.`);
   }
 }
 
-function assertWordBlockMultiple(words: Uint32Array, name: string): void {
+function assertWordBlockMultiple(words: WordArray, name: string): void {
   if (words.length % 2 !== 0) {
     throw new RangeError(`${name} length must be a multiple of 2 words.`);
   }
 }
 
-function assertRoundKeysAndDataWords(roundKeys: Uint32Array, dataWords: Uint32Array) {
+function assertRoundKeysAndDataWords(roundKeys: WordArray, dataWords: WordArray) {
   if (roundKeys.length !== ROUNDS) {
     throw new RangeError(`Round keys must contain ${ROUNDS} words.`);
   }
@@ -51,18 +60,18 @@ function assertRoundKeysAndDataWords(roundKeys: Uint32Array, dataWords: Uint32Ar
 }
 
 function toWords(key: ByteInput, data: ByteInput) {
-  const keyBytes = toUint8Array(key);
+  const keyBytes = toByteArray(key);
   assertByteLength(keyBytes, KEY_BYTES, 'Key');
-  const dataBytes = toUint8Array(data);
+  const dataBytes = toByteArray(data);
   assertBlockMultiple(dataBytes, 'Data');
   return [toUint32LE(keyBytes), toUint32LE(dataBytes)];
 }
 
-export function expandKey(keyWords: Uint32Array): Uint32Array {
+export function expandKey(keyWords: WordArray): WordArray {
   assertWordLength(keyWords, KEY_BYTES / 4, 'Key');
 
-  const l = new Uint32Array(ROUNDS + 2);
-  const roundKeys = new Uint32Array(ROUNDS);
+  const l = new WordArrayClass(ROUNDS + 2);
+  const roundKeys = new WordArrayClass(ROUNDS);
   roundKeys[0] = keyWords[0]!;
   l[0] = keyWords[1]!;
   l[1] = keyWords[2]!;
@@ -77,18 +86,18 @@ export function expandKey(keyWords: Uint32Array): Uint32Array {
   return roundKeys;
 }
 
-export function encrypt(key: ByteInput, data: ByteInput): Uint8Array {
+export function encrypt(key: ByteInput, data: ByteInput): ByteArray {
   const [keyWords, dataWords] = toWords(key, data);
   return fromUint32LE(encryptWords(keyWords!, dataWords!));
 }
 
-export function encryptWords(keyWords: Uint32Array, dataWords: Uint32Array): Uint32Array {
+export function encryptWords(keyWords: WordArray, dataWords: WordArray): WordArray {
   return encryptWordsWithRoundKey(expandKey(keyWords), dataWords);
 }
 
-export function encryptWordsWithRoundKey(roundKeys: Uint32Array, dataWords: Uint32Array): Uint32Array {
+export function encryptWordsWithRoundKey(roundKeys: WordArray, dataWords: WordArray): WordArray {
   assertRoundKeysAndDataWords(roundKeys, dataWords);
-  const result = new Uint32Array(dataWords.length);
+  const result = new WordArrayClass(dataWords.length);
   for (let i = 0; i < dataWords.length; i += 2) {
     let y = dataWords[i]!;
     let x = dataWords[i + 1]!;
@@ -103,18 +112,18 @@ export function encryptWordsWithRoundKey(roundKeys: Uint32Array, dataWords: Uint
   return result;
 }
 
-export function decrypt(key: ByteInput, data: ByteInput): Uint8Array {
+export function decrypt(key: ByteInput, data: ByteInput): ByteArray {
   const [keyWords, dataWords] = toWords(key, data);
   return fromUint32LE(decryptWords(keyWords!, dataWords!));
 }
 
-export function decryptWords(keyWords: Uint32Array, dataWords: Uint32Array): Uint32Array {
+export function decryptWords(keyWords: WordArray, dataWords: WordArray): WordArray {
   return decryptWordsWithRoundKey(expandKey(keyWords), dataWords);
 }
 
-export function decryptWordsWithRoundKey(roundKeys: Uint32Array, dataWords: Uint32Array): Uint32Array {
+export function decryptWordsWithRoundKey(roundKeys: WordArray, dataWords: WordArray): WordArray {
   assertRoundKeysAndDataWords(roundKeys, dataWords);
-  const result = new Uint32Array(dataWords.length);
+  const result = new WordArrayClass(dataWords.length);
   for (let i = 0; i < dataWords.length; i += 2) {
     let y = dataWords[i]!;
     let x = dataWords[i + 1]!;

@@ -31,6 +31,8 @@ const decrypted = speck64_128.decrypt(key, encrypted);
 ```
 
 The core API does not pad input. `data.length` must be a multiple of 8 bytes.
+When typed arrays are unavailable, the core API falls back to plain number
+arrays.
 
 ## CryptoJS Adapter
 
@@ -57,15 +59,17 @@ const encrypted = CryptoJS.Speck64_128.encrypt(message, key, {
 ## API
 
 ```ts
-type ByteInput = ArrayBuffer | ArrayBufferView | readonly number[];
+type ByteInput = ArrayBuffer | Uint8Array | readonly number[];
+type ByteArray = Uint8Array | number[];
+type WordArray = Uint32Array | number[];
 
-speck64_128.encrypt(key: ByteInput, data: ByteInput): Uint8Array;
-speck64_128.decrypt(key: ByteInput, data: ByteInput): Uint8Array;
-speck64_128.expandKey(keyWords: Uint32Array): Uint32Array;
-speck64_128.encryptWords(keyWords: Uint32Array, dataWords: Uint32Array): Uint32Array;
-speck64_128.decryptWords(keyWords: Uint32Array, dataWords: Uint32Array): Uint32Array;
-speck64_128.encryptWordsWithRoundKey(roundKeys: Uint32Array, dataWords: Uint32Array): Uint32Array;
-speck64_128.decryptWordsWithRoundKey(roundKeys: Uint32Array, dataWords: Uint32Array): Uint32Array;
+speck64_128.encrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck64_128.decrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck64_128.expandKey(keyWords: WordArray): WordArray;
+speck64_128.encryptWords(keyWords: WordArray, dataWords: WordArray): WordArray;
+speck64_128.decryptWords(keyWords: WordArray, dataWords: WordArray): WordArray;
+speck64_128.encryptWordsWithRoundKey(roundKeys: WordArray, dataWords: WordArray): WordArray;
+speck64_128.decryptWordsWithRoundKey(roundKeys: WordArray, dataWords: WordArray): WordArray;
 
 registerSpeck(CryptoJS: object): object;
 ```
