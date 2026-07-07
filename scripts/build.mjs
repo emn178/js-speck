@@ -8,6 +8,18 @@ const banner = `/*!
  * Released under the MIT license
  */`;
 
+const umdFooter = `;(function (root, factory) {
+  if (typeof define === 'function' && define.amd) {
+    define([], factory);
+  } else if (typeof module === 'object' && module.exports) {
+    module.exports = factory();
+  } else {
+    root.jsSpeck = factory();
+  }
+})(typeof self !== 'undefined' ? self : this, function () {
+  return jsSpeck;
+});`;
+
 rmSync('dist', { recursive: true, force: true });
 
 execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.json'], {
@@ -62,4 +74,36 @@ await esbuild.build({
   format: 'iife',
   globalName: 'jsSpeck',
   outfile: 'dist/speck.iife.js'
+});
+
+await esbuild.build({
+  ...commonOptions,
+  entryPoints: ['src/index.ts'],
+  format: 'iife',
+  globalName: 'jsSpeck',
+  minify: true,
+  outfile: 'dist/speck.iife.min.js'
+});
+
+await esbuild.build({
+  ...commonOptions,
+  entryPoints: ['src/index.ts'],
+  format: 'iife',
+  globalName: 'jsSpeck',
+  footer: {
+    js: umdFooter
+  },
+  outfile: 'dist/speck.umd.js'
+});
+
+await esbuild.build({
+  ...commonOptions,
+  entryPoints: ['src/index.ts'],
+  format: 'iife',
+  globalName: 'jsSpeck',
+  footer: {
+    js: umdFooter
+  },
+  minify: true,
+  outfile: 'dist/speck.umd.min.js'
 });

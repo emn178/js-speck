@@ -34,10 +34,79 @@ The core API does not pad input. `data.length` must be a multiple of 8 bytes.
 When typed arrays are unavailable, the core API falls back to plain number
 arrays.
 
+### ES Modules
+
+```js
+import { speck64_128 } from 'js-speck';
+
+const encrypted = speck64_128.encrypt(key, data);
+const decrypted = speck64_128.decrypt(key, encrypted);
+```
+
+### CommonJS
+
+```js
+const { speck64_128 } = require('js-speck');
+
+const encrypted = speck64_128.encrypt(key, data);
+const decrypted = speck64_128.decrypt(key, encrypted);
+```
+
+### TypeScript
+
+```ts
+import { speck64_128, ByteInput, ByteArray } from 'js-speck';
+
+const key: ByteInput = new Uint8Array(16);
+const data: ByteInput = new Uint8Array(8);
+const encrypted: ByteArray = speck64_128.encrypt(key, data);
+```
+
+### Browser Script
+
+Use the IIFE build when loading directly with a script tag.
+
+```html
+<script src="./dist/speck.iife.min.js"></script>
+<script>
+  const encrypted = jsSpeck.speck64_128.encrypt(key, data);
+</script>
+```
+
+### Web Worker
+
+The IIFE build also works with `importScripts`.
+
+```js
+importScripts('./dist/speck.iife.min.js');
+
+const encrypted = jsSpeck.speck64_128.encrypt(key, data);
+```
+
+### RequireJS
+
+Use the UMD build for AMD loaders.
+
+```js
+require(['./dist/speck.umd.min'], function (jsSpeck) {
+  const encrypted = jsSpeck.speck64_128.encrypt(key, data);
+});
+```
+
+### Bundlers
+
+Bundlers should use the package entry point.
+
+```js
+import { speck64_128 } from 'js-speck';
+```
+
 ## CryptoJS Adapter
 
 The optional CryptoJS adapter registers Speck64/128 as a CryptoJS block cipher.
 CryptoJS is then responsible for modes, padding, and formatters.
+
+ES modules:
 
 ```js
 import CryptoJS from 'crypto-js';
@@ -54,6 +123,15 @@ const encrypted = CryptoJS.Speck64_128.encrypt(message, key, {
   mode: CryptoJS.mode.CTR,
   padding: CryptoJS.pad.NoPadding
 });
+```
+
+CommonJS:
+
+```js
+const CryptoJS = require('crypto-js');
+const { registerSpeck } = require('js-speck/crypto-js');
+
+registerSpeck(CryptoJS);
 ```
 
 ## API

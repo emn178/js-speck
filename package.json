@@ -17,7 +17,8 @@
       "import": "./dist/crypto-js.mjs",
       "require": "./dist/crypto-js.cjs"
     },
-    "./browser": "./dist/speck.iife.js"
+    "./browser": "./dist/speck.iife.min.js",
+    "./umd": "./dist/speck.umd.min.js"
   },
   "files": [
     "dist",
@@ -26,7 +27,8 @@
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "npm run build && node --test test/*.test.mjs",
+    "test": "npm run build && node --test test/speck64-128.test.mjs",
+    "coverage": "npm run build && c8 --reporter=text --reporter=html --include=dist/index.mjs --include=dist/crypto-js.mjs node --test test/speck64-128.test.mjs",
     "prepack": "npm run build"
   },
   "keywords": [
@@ -46,6 +48,7 @@
     }
   },
   "devDependencies": {
+    "c8": "^11.0.0",
     "crypto-js": "^4.2.0",
     "esbuild": "^0.25.6",
     "tslib": "^2.8.1",
