@@ -9,6 +9,11 @@ The first release focuses on byte-oriented core APIs for:
 - Speck48/96: 48-bit block size, 96-bit key size, 23 rounds
 - Speck64/96: 64-bit block size, 96-bit key size, 26 rounds
 - Speck64/128: 64-bit block size, 128-bit key size, 27 rounds
+- Speck96/96: 96-bit block size, 96-bit key size, 28 rounds
+- Speck96/144: 96-bit block size, 144-bit key size, 29 rounds
+- Speck128/128: 128-bit block size, 128-bit key size, 32 rounds
+- Speck128/192: 128-bit block size, 192-bit key size, 33 rounds
+- Speck128/256: 128-bit block size, 256-bit key size, 34 rounds
 - byte-array encryption and decryption for complete blocks
 
 This package works with byte data only. It does not encode or decode UTF-8, hex,
@@ -23,7 +28,18 @@ npm install js-speck
 ## Usage
 
 ```js
-import { speck32_64, speck48_72, speck48_96, speck64_96, speck64_128 } from 'js-speck';
+import {
+  speck32_64,
+  speck48_72,
+  speck48_96,
+  speck64_96,
+  speck64_128,
+  speck96_96,
+  speck96_144,
+  speck128_128,
+  speck128_192,
+  speck128_256
+} from 'js-speck';
 
 const key = new Uint8Array(16);
 const data = new Uint8Array(16);
@@ -160,6 +176,16 @@ speck64_96.encrypt(key: ByteInput, data: ByteInput): ByteArray;
 speck64_96.decrypt(key: ByteInput, data: ByteInput): ByteArray;
 speck64_128.encrypt(key: ByteInput, data: ByteInput): ByteArray;
 speck64_128.decrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck96_96.encrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck96_96.decrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck96_144.encrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck96_144.decrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck128_128.encrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck128_128.decrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck128_192.encrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck128_192.decrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck128_256.encrypt(key: ByteInput, data: ByteInput): ByteArray;
+speck128_256.decrypt(key: ByteInput, data: ByteInput): ByteArray;
 // Each variant exposes the same word-level helpers as Speck32/64.
 
 registerSpeck(CryptoJS: object): object;
@@ -169,8 +195,13 @@ registerSpeck(CryptoJS: object): object;
 
 The core byte API accepts and returns bytes. Internally, keys, plaintext blocks,
 and ciphertext blocks are interpreted as little-endian words. Speck32/64 uses
-16-bit words, Speck48 variants use 24-bit words, and Speck64 variants use
-32-bit words.
+16-bit words, Speck48 variants use 24-bit words, Speck64 variants use
+32-bit words, Speck96 variants use 48-bit words, and Speck128 variants use
+64-bit words.
+
+For word-level helpers, Speck96 and Speck128 variants represent each cipher
+word as two 32-bit lanes in little-endian order: low 32 bits first, then high
+16 or 32 bits. Prefer the byte API unless an adapter needs direct block access.
 
 The Speck32/64 reference vector used in the tests is:
 
@@ -210,6 +241,46 @@ The Speck64/128 reference vector used in the tests is:
 key        0001020308090a0b1011121318191a1b
 plaintext  2d4375747465723b
 ciphertext 8b024e4548a56f8c
+```
+
+The Speck96/96 reference vector used in the tests is:
+
+```text
+key        00010203040508090a0b0c0d
+plaintext  207468652070696c6c617220
+ciphertext 12e785d8e391fa7308a70147
+```
+
+The Speck96/144 reference vector used in the tests is:
+
+```text
+key        00010203040508090a0b0c0d101112131415
+plaintext  6f6620647573742074686174
+ciphertext bcba8e3d3642895817109732
+```
+
+The Speck128/128 reference vector used in the tests is:
+
+```text
+key        000102030405060708090a0b0c0d0e0f
+plaintext  206d616465206974206571756976616c
+ciphertext 180d575cdffe60786532787951985da6
+```
+
+The Speck128/192 reference vector used in the tests is:
+
+```text
+key        000102030405060708090a0b0c0d0e0f1011121314151617
+plaintext  656e7420746f20436869656620486172
+ciphertext 86183ce05d18bcf9665513133acfe41b
+```
+
+The Speck128/256 reference vector used in the tests is:
+
+```text
+key        000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f
+plaintext  706f6f6e65722e20496e2074686f7365
+ciphertext 438f189c8db4ee4e3ef5c00504010941
 ```
 
 In word notation, this corresponds to the commonly published vector:

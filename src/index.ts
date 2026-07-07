@@ -48,6 +48,56 @@ import {
   expandKey as expandSpeck64_128KeyBlock,
   speck64_128Block
 } from './speck64-128';
+import {
+  decrypt as decryptSpeck96_96Block,
+  decryptWords as decryptSpeck96_96WordsBlock,
+  decryptWordsWithRoundKey as decryptSpeck96_96WordsWithRoundKeyBlock,
+  encrypt as encryptSpeck96_96Block,
+  encryptWords as encryptSpeck96_96WordsBlock,
+  encryptWordsWithRoundKey as encryptSpeck96_96WordsWithRoundKeyBlock,
+  expandKey as expandSpeck96_96KeyBlock,
+  speck96_96Block
+} from './speck96-96';
+import {
+  decrypt as decryptSpeck96_144Block,
+  decryptWords as decryptSpeck96_144WordsBlock,
+  decryptWordsWithRoundKey as decryptSpeck96_144WordsWithRoundKeyBlock,
+  encrypt as encryptSpeck96_144Block,
+  encryptWords as encryptSpeck96_144WordsBlock,
+  encryptWordsWithRoundKey as encryptSpeck96_144WordsWithRoundKeyBlock,
+  expandKey as expandSpeck96_144KeyBlock,
+  speck96_144Block
+} from './speck96-144';
+import {
+  decrypt as decryptSpeck128_128Block,
+  decryptWords as decryptSpeck128_128WordsBlock,
+  decryptWordsWithRoundKey as decryptSpeck128_128WordsWithRoundKeyBlock,
+  encrypt as encryptSpeck128_128Block,
+  encryptWords as encryptSpeck128_128WordsBlock,
+  encryptWordsWithRoundKey as encryptSpeck128_128WordsWithRoundKeyBlock,
+  expandKey as expandSpeck128_128KeyBlock,
+  speck128_128Block
+} from './speck128-128';
+import {
+  decrypt as decryptSpeck128_192Block,
+  decryptWords as decryptSpeck128_192WordsBlock,
+  decryptWordsWithRoundKey as decryptSpeck128_192WordsWithRoundKeyBlock,
+  encrypt as encryptSpeck128_192Block,
+  encryptWords as encryptSpeck128_192WordsBlock,
+  encryptWordsWithRoundKey as encryptSpeck128_192WordsWithRoundKeyBlock,
+  expandKey as expandSpeck128_192KeyBlock,
+  speck128_192Block
+} from './speck128-192';
+import {
+  decrypt as decryptSpeck128_256Block,
+  decryptWords as decryptSpeck128_256WordsBlock,
+  decryptWordsWithRoundKey as decryptSpeck128_256WordsWithRoundKeyBlock,
+  encrypt as encryptSpeck128_256Block,
+  encryptWords as encryptSpeck128_256WordsBlock,
+  encryptWordsWithRoundKey as encryptSpeck128_256WordsWithRoundKeyBlock,
+  expandKey as expandSpeck128_256KeyBlock,
+  speck128_256Block
+} from './speck128-256';
 
 export type { ByteArray, ByteInput, WordArray } from './bytes';
 
@@ -87,6 +137,41 @@ export {
   decryptSpeck64_128WordsBlock as decryptSpeck64_128Words,
   encryptSpeck64_128WordsWithRoundKeyBlock as encryptSpeck64_128WordsWithRoundKey,
   decryptSpeck64_128WordsWithRoundKeyBlock as decryptSpeck64_128WordsWithRoundKey,
+  expandSpeck96_96KeyBlock as expandSpeck96_96Key,
+  encryptSpeck96_96Block as encryptSpeck96_96,
+  decryptSpeck96_96Block as decryptSpeck96_96,
+  encryptSpeck96_96WordsBlock as encryptSpeck96_96Words,
+  decryptSpeck96_96WordsBlock as decryptSpeck96_96Words,
+  encryptSpeck96_96WordsWithRoundKeyBlock as encryptSpeck96_96WordsWithRoundKey,
+  decryptSpeck96_96WordsWithRoundKeyBlock as decryptSpeck96_96WordsWithRoundKey,
+  expandSpeck96_144KeyBlock as expandSpeck96_144Key,
+  encryptSpeck96_144Block as encryptSpeck96_144,
+  decryptSpeck96_144Block as decryptSpeck96_144,
+  encryptSpeck96_144WordsBlock as encryptSpeck96_144Words,
+  decryptSpeck96_144WordsBlock as decryptSpeck96_144Words,
+  encryptSpeck96_144WordsWithRoundKeyBlock as encryptSpeck96_144WordsWithRoundKey,
+  decryptSpeck96_144WordsWithRoundKeyBlock as decryptSpeck96_144WordsWithRoundKey,
+  expandSpeck128_128KeyBlock as expandSpeck128_128Key,
+  encryptSpeck128_128Block as encryptSpeck128_128,
+  decryptSpeck128_128Block as decryptSpeck128_128,
+  encryptSpeck128_128WordsBlock as encryptSpeck128_128Words,
+  decryptSpeck128_128WordsBlock as decryptSpeck128_128Words,
+  encryptSpeck128_128WordsWithRoundKeyBlock as encryptSpeck128_128WordsWithRoundKey,
+  decryptSpeck128_128WordsWithRoundKeyBlock as decryptSpeck128_128WordsWithRoundKey,
+  expandSpeck128_192KeyBlock as expandSpeck128_192Key,
+  encryptSpeck128_192Block as encryptSpeck128_192,
+  decryptSpeck128_192Block as decryptSpeck128_192,
+  encryptSpeck128_192WordsBlock as encryptSpeck128_192Words,
+  decryptSpeck128_192WordsBlock as decryptSpeck128_192Words,
+  encryptSpeck128_192WordsWithRoundKeyBlock as encryptSpeck128_192WordsWithRoundKey,
+  decryptSpeck128_192WordsWithRoundKeyBlock as decryptSpeck128_192WordsWithRoundKey,
+  expandSpeck128_256KeyBlock as expandSpeck128_256Key,
+  encryptSpeck128_256Block as encryptSpeck128_256,
+  decryptSpeck128_256Block as decryptSpeck128_256,
+  encryptSpeck128_256WordsBlock as encryptSpeck128_256Words,
+  decryptSpeck128_256WordsBlock as decryptSpeck128_256Words,
+  encryptSpeck128_256WordsWithRoundKeyBlock as encryptSpeck128_256WordsWithRoundKey,
+  decryptSpeck128_256WordsWithRoundKeyBlock as decryptSpeck128_256WordsWithRoundKey,
 };
 
 export const speck32_64 = speck32_64Block;
@@ -94,3 +179,8 @@ export const speck48_72 = speck48_72Block;
 export const speck48_96 = speck48_96Block;
 export const speck64_96 = speck64_96Block;
 export const speck64_128 = speck64_128Block;
+export const speck96_96 = speck96_96Block;
+export const speck96_144 = speck96_144Block;
+export const speck128_128 = speck128_128Block;
+export const speck128_192 = speck128_192Block;
+export const speck128_256 = speck128_256Block;
