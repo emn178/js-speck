@@ -19,6 +19,10 @@ The first release focuses on byte-oriented core APIs for:
 This package works with byte data only. It does not encode or decode UTF-8, hex,
 or Base64 for you. Modes and padding are intentionally not part of the core API.
 
+## Demo
+[Speck Encrypt Online](https://emn178.github.io/online-tools/speck/encrypt/)  
+[Speck Decrypt Online](https://emn178.github.io/online-tools/speck/decrypt/)
+
 ## Install
 
 ```sh
